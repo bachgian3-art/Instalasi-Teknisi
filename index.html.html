@@ -29,7 +29,7 @@ footer{text-align:center;color:#80909a;font-size:11px;padding:12px}
 <header><div><h1>TECHNICIAN INSTALLATION MANAGEMENT</h1><p>Rekap pemasangan · Ketersediaan teknisi · Rekomendasi otomatis V7</p></div><span class="pill" style="background:#d9eee5;color:#145a45">Supervisor Dashboard</span></header>
 <main class="wrap">
 <nav class="tabs" id="tabs">
-<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="rekap">Rekap Pemasangan</button><button data-tab="jadwal">Jadwal Pemasangan</button><button data-tab="master">Data Teknisi & Target</button><button data-tab="backup">Cadangan Data</button>
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="rekap">Rekap Pemasangan</button><button data-tab="jadwal">Jadwal Pemasangan</button><button data-tab="master">Data Teknisi & Target</button><button data-tab="availability">Ketersediaan Teknisi</button><button data-tab="backup">Cadangan Data</button>
 </nav>
 <section id="dashboard" class="view">
 <div class="cards">
@@ -65,6 +65,12 @@ footer{text-align:center;color:#80909a;font-size:11px;padding:12px}
 <div class="panel"><h2>Data Teknisi</h2><div class="table-wrap"><table><thead><tr><th>No.</th><th>Nama Teknisi</th><th>Unit</th><th>Cabang</th><th>Total Pemasangan</th><th>Ketersediaan</th><th>Aksi</th></tr></thead><tbody id="techRows"></tbody></table></div></div>
 <div class="panel"><h2>Target Pemasangan per Cabang</h2><p class="muted">Masukkan target total untuk periode target yang sedang dipantau. Target ini dipakai untuk menghitung kekurangan dan rekomendasi jadwal.</p><div class="grid"><div class="field"><label>Nama cabang</label><input id="targetBranch" placeholder="Nama cabang"></div><div class="field"><label>Jenis product (opsional)</label><input id="targetProduct" placeholder="Semua produk atau nama produk"></div><div class="field"><label>Target pemasangan</label><input type="number" id="targetQty" min="0" placeholder="Contoh: 50"></div></div><div class="actions"><button class="btn primary" id="addTarget">Simpan Target</button></div><div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>No.</th><th>Cabang</th><th>Produk</th><th>Target</th><th>Aksi</th></tr></thead><tbody id="targetRows"></tbody></table></div></div>
 </section>
+<section id="availability" class="view hidden">
+ <div class="panel"><h2>Status Ketersediaan Teknisi</h2>
+ <p class="muted">Ubah status menjadi Tersedia atau Tidak tersedia. Rekomendasi otomatis hanya menggunakan teknisi yang berstatus Tersedia.</p>
+ <div class="table-wrap"><table><thead><tr><th>No.</th><th>Nama Teknisi</th><th>Unit</th><th>Cabang</th><th>Total Pemasangan</th><th>Status Ketersediaan</th></tr></thead><tbody id="availabilityRows"></tbody></table></div>
+ </div>
+</section>
 <section id="backup" class="view hidden">
 <div class="panel"><h2>Cadangan dan Pemulihan Data</h2><div class="notice">Versi awal ini menyimpan data di penyimpanan browser pada perangkat yang digunakan. Data tidak otomatis tersinkron ke perangkat lain. Ekspor cadangan secara berkala.</div><div class="actions"><button class="btn primary" id="export">Unduh Cadangan JSON</button><label class="btn" for="importFile">Pulihkan Cadangan JSON</label><input class="hidden" type="file" id="importFile" accept=".json,application/json"><button class="btn" id="csv">Ekspor Rekap CSV</button><button class="btn danger" id="reset">Hapus Semua Data</button></div></div>
 </section>
@@ -95,6 +101,7 @@ function render(){
  const opts='<option value="">Pilih teknisi</option>'+db.techs.map(t=>`<option value="${t.id}">${esc(t.name)} — ${esc(t.branch)}</option>`).join('');
  $('installTech').innerHTML=opts;
  $('techRows').innerHTML=db.techs.length?db.techs.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.name)}</td><td>${esc(t.unit)}</td><td>${esc(t.branch)}</td><td>${fmt(totalTech(t.id))}</td><td><select aria-label="Ketersediaan ${esc(t.name)}" onchange="setAvailability('${t.id}',this.value)"><option value="Tersedia" ${t.availability==='Tersedia'?'selected':''}>Tersedia</option><option value="Tidak tersedia" ${t.availability==='Tidak tersedia'?'selected':''}>Tidak tersedia</option></select></td><td><button class="btn small danger" onclick="delTech('${t.id}')">Hapus</button></td></tr>`).join(''):empty(7);
+ $('availabilityRows').innerHTML=db.techs.length?db.techs.map((t,i)=>`<tr><td>${i+1}</td><td><b>${esc(t.name)}</b></td><td>${esc(t.unit||'-')}</td><td>${esc(t.branch||'-')}</td><td>${fmt(totalTech(t.id))}</td><td><select aria-label="Status ${esc(t.name)}" onchange="setAvailability('${t.id}',this.value)"><option value="Tersedia" ${t.availability==='Tersedia'?'selected':''}>Tersedia</option><option value="Tidak tersedia" ${t.availability==='Tidak tersedia'?'selected':''}>Tidak tersedia</option></select></td></tr>`).join(''):`<tr><td colspan="6" class="empty">Belum ada data teknisi. Tambahkan teknisi melalui tab Data Teknisi & Target terlebih dahulu.</td></tr>`;
  $('targetRows').innerHTML=db.targets.length?db.targets.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.branch)}</td><td>${esc(t.product||'Semua produk')}</td><td>${fmt(t.qty)}</td><td><button class="btn small danger" onclick="delTarget('${t.id}')">Hapus</button></td></tr>`).join(''):empty(5);
  renderInstalls();renderSchedules();
 }
@@ -140,7 +147,7 @@ window.createRecommendedSchedules=(targetId,index,start,dur,techIds)=>{
 };
 $('export').onclick=()=>download('cadangan-rekap-teknisi.json',JSON.stringify(db,null,2),'application/json');
 $('importFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.techs||!x.installs||!x.targets||!x.schedules)throw 0;if(confirm('Pulihkan data dari file ini? Data saat ini akan diganti.')){db=x;save();alert('Data berhasil dipulihkan.')}}catch{alert('File cadangan tidak valid.')}};r.readAsText(f);e.target.value=''};
-$('csv').onclick=()=>{let rows=[['Nomor','Nama Teknisi','Jenis Product','Unit','Cabang','Jumlah Pemasangan','Total Pemasangan Teknisi','Tanggal'],...db.installs.map((x,i)=>[i+1,x.techName,x.product,x.unit,x.branch,x.qty,totalTech(x.techId),x.date])];download('rekap-pemasangan-teknisi.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8')};
+$('csv').onclick=()=>{let rows=[['Nomor','Nama Teknisi','Jenis Product','Unit','Cabang','Jumlah Pemasangan','Total Pemasangan Teknisi','Tanggal'],...db.installs.map((x,i)=>[i+1,x.techName,x.product,x.unit,x.branch,x.qty,totalTech(x.techId),x.date])];download('rekap-pemasangan-teknisi.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\n'),'text/csv;charset=utf-8')};
 $('reset').onclick=()=>{if(confirm('Yakin hapus SEMUA data dari browser ini? Unduh cadangan terlebih dahulu.')){db={techs:[],installs:[],targets:[],schedules:[]};save()}};
 function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 render();
