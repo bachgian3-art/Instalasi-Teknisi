@@ -207,6 +207,30 @@
       "Cabang": "BRI KC Daan Mogot (3), BRI KC Tangerang A. Yani (2)",
       "Lokasi": "Unit Kedoya Selatan, Unit Kembangan, Unit Puri Indah, Unit Dadap, Unit Perumnas 1 (pembagian unit ke cabang belum diketahui)",
       "Jumlah Lokasi": "5"
+    },
+    {
+      "No": "27",
+      "Teknisi": "Diki & Andri",
+      "Tanggal Pemasangan": "23-24 Nov 2026",
+      "Cabang": "BNI KC Tuparev",
+      "Lokasi": "Cirebon",
+      "Jumlah Lokasi": "1"
+    },
+    {
+      "No": "28",
+      "Teknisi": "Diki & Andri",
+      "Tanggal Pemasangan": "27-28 Nov 2026",
+      "Cabang": "BRI KC Daan Mogot",
+      "Lokasi": "KCP Sunrise Garden, Unit Daan Mogot, Unit Kedoya, Unit Taman Kota, Unit Puri Indah",
+      "Jumlah Lokasi": "5"
+    },
+    {
+      "No": "29",
+      "Teknisi": "Nasrul & Muhidin",
+      "Tanggal Pemasangan": "28-29 Nov 2026",
+      "Cabang": "BRI KC Daan Mogot (3), BRI KC Tangerang A. Yani (2)",
+      "Lokasi": "Unit Puri Indah, Unit Taman Kota, Unit Jelambar, Unit Dadap, Unit Perumnas 1",
+      "Jumlah Lokasi": "5"
     }
   ],
   "instalasi2": [
@@ -360,31 +384,31 @@
   "summary": [
     {
       "teknisi": "Nasrul",
-      "instalasi1": 33,
+      "instalasi1": 38,
       "instalasi2": 0,
       "jadwalBJB": 9,
-      "total": 42
+      "total": 47
     },
     {
       "teknisi": "Muhidin",
-      "instalasi1": 31,
+      "instalasi1": 36,
       "instalasi2": 0,
       "jadwalBJB": 10,
-      "total": 41
+      "total": 46
     },
     {
       "teknisi": "Diki",
-      "instalasi1": 16,
+      "instalasi1": 22,
       "instalasi2": 22,
       "jadwalBJB": 0,
-      "total": 38
+      "total": 44
     },
     {
       "teknisi": "Andri",
-      "instalasi1": 16,
+      "instalasi1": 22,
       "instalasi2": 22,
       "jadwalBJB": 0,
-      "total": 38
+      "total": 44
     },
     {
       "teknisi": "Royhan",
@@ -452,6 +476,7 @@
     "6. Pembagian unit ke tiap tim di Data Instalasi 1 disusun dari urutan daftar di PDF dan kolom Total Lokasi (hasil baca PDF tidak rapi). Jumlah per tim mengikuti kolom Total Lokasi.",
     "7. Jadwal BJB: satu KCP dihitung satu instalasi. Kolom Driver di PDF kosong, yang terisi hanya PIC. Ada 4 KCP di minggu 1 (2 Nov) dan 2 KCP di minggu 5 (Anyar, Palima) yang belum punya tim; baris ditandai kuning dan tidak masuk hitungan teknisi.",
     "8. Tabel terakhir jadwal BJB di PDF berjudul 'Minggu Ke 1', dianggap sebagai minggu ke-5.",
-    "9. Nama 'Jelambar' muncul sebagai cabang (BRI KC Jelambar, tim 21) dan sebagai unit di tim 25 (BRI KC Daan Mogot). Mohon pastikan bukan data ganda."
+    "9. Nama 'Jelambar' muncul sebagai cabang (BRI KC Jelambar, tim 21) dan sebagai unit di tim 25 (BRI KC Daan Mogot). Mohon pastikan bukan data ganda.",
+    "10. Tambahan data 28 Nov 2026: tim Diki & Andri mendapat 6 lokasi (BNI KC Tuparev 1 lokasi dan BRI KC Daan Mogot 5 lokasi); tim Nasrul & Muhidin mendapat 5 lokasi di BRI KC Daan Mogot/Tangerang A. Yani. Total tambahan 11 lokasi. Lokasi dicatat sesuai rincian pengguna."
   ]
 }
